@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Random Number Toggle</title>
+    <style>
+        body { font-family: system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif; display:flex; min-height:100vh; margin:0; align-items:center; justify-content:center; background:#f4f6f8; }
+        .card { background:#fff; padding:28px; border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,.08); text-align:center; width:320px; }
+        #number { font-size:48px; font-weight:700; margin:14px 0; }
+        #status { color:#555; margin-bottom:12px; }
+        button { padding:10px 16px; font-size:16px; border-radius:8px; border: none; background:#0b75f5; color:#fff; cursor:pointer; }
+        button:active { transform:translateY(1px); }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Random Number App</h2>
+        <div id="number">—</div>
+        <div id="status">Status: <strong id="mode">Running</strong> · Clicks: <span id="clicks">0</span></div>
+        <button id="toggleBtn">Click me</button>
+    </div>
+
+    <script>
+        // configuration
+        const MIN = 1, MAX = 100, INTERVAL_MS = 150;
+
+        // state
+        let clickCount = 0;
+        let timer = null;
+
+        // DOM
+        const numberEl = document.getElementById('number');
+        const modeEl = document.getElementById('mode');
+        const clicksEl = document.getElementById('clicks');
+        const btn = document.getElementById('toggleBtn');
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function updateNumber() {
+            numberEl.textContent = randInt(MIN, MAX);
+        }
+
+        function startChanging() {
+            if (timer) return;
+            updateNumber();
+            timer = setInterval(updateNumber, INTERVAL_MS);
+            modeEl.textContent = 'Running';
+        }
+
+        function stopChanging() {
+            if (!timer) return;
+            clearInterval(timer);
+            timer = null;
+            modeEl.textContent = 'Stopped';
+        }
+
+        // initial behavior: start changing so first (odd) click will stop it
+        startChanging();
+
+        btn.addEventListener('click', () => {
+            clickCount++;
+            clicksEl.textContent = clickCount;
+            btn.textContent = `Click me (${clickCount})`;
+
+            // odd-numbered click -> stop; even-numbered click -> start
+            if (clickCount % 2 === 1) {
+                stopChanging();
+            } else {
+                startChanging();
+            }
+        });
+
+        // clean up if page is hidden/unloaded
+        window.addEventListener('beforeunload', () => { if (timer) clearInterval(timer); });
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) { if (timer) clearInterval(timer); timer = null; }
+            else if (clickCount % 2 === 0) startChanging(); // resume only if supposed to be running
+        });
+    </script>
+</body>
+</html>
